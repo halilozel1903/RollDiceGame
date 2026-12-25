@@ -13,7 +13,9 @@ Every roll adds the total of the dice to your score. Reach the target of the tab
 
 <br clear="right">
 
-<!-- shots -->
+| Play | Powers | Badges | History | Dark theme |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/play.png" width="220" alt="Play"> | <img src="docs/screenshots/powers.png" width="220" alt="Powers"> | <img src="docs/screenshots/badges.png" width="220" alt="Badges"> | <img src="docs/screenshots/history.png" width="220" alt="History"> | <img src="docs/screenshots/dark.png" width="220" alt="Dark theme"> |
 
 ## Rules
 
