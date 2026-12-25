@@ -96,4 +96,28 @@ class DiceGameReducerTest {
         assertEquals(first.rollsLeft, second.rollsLeft)
         assertEquals(0, second.extraRollsLeft)
     }
+
+    @Test
+    fun aBadgeDoesNotHideTheClearedTable() {
+        val state = reducer.reduce(
+            state = reducer.initialState().copy(roundScore = 32),
+            mutation = DiceGameMutation.RollResolved(DiceRoll(1, 1)),
+        )
+
+        assertTrue(state.lastMessage.startsWith("Opening Table cleared"))
+        assertTrue(state.lastMessage.contains("Badge unlocked: First Roll, Double Strike"))
+    }
+
+    @Test
+    fun missingTheTargetRestartsTheTable() {
+        val state = reducer.reduce(
+            state = reducer.initialState().copy(rollsLeft = 1, roundScore = 10),
+            mutation = DiceGameMutation.RollResolved(DiceRoll(1, 2)),
+        )
+
+        assertEquals(0, state.stageIndex)
+        assertEquals(0, state.roundScore)
+        assertEquals(catalog.stages.first().maxRolls, state.rollsLeft)
+        assertEquals(1, state.extraRollsLeft)
+    }
 }

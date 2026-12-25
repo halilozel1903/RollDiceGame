@@ -10,5 +10,6 @@ sealed interface DiceGameIntent {
 }
 
 sealed interface DiceGameEffect {
-    data class ToastMessage(val message: String) : DiceGameEffect
+    /** Tells the result of a purchase. The board already shows the message of a roll. */
+    data class Message(val message: String) : DiceGameEffect
 }
