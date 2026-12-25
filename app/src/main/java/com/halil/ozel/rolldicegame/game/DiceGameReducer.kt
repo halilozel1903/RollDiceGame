@@ -156,7 +156,7 @@ class DiceGameReducer(
             xp = state.xp + xpReward,
             coins = state.coins + coinReward,
             unlockedBadges = state.unlockedBadges + newlyUnlocked.map { it.id },
-            lastMessage = "Badge unlocked: $titles. +$xpReward XP, +$coinReward coins.",
+            lastMessage = "${state.lastMessage}\nBadge unlocked: $titles. +$xpReward XP, +$coinReward coins.",
         )
     }
 

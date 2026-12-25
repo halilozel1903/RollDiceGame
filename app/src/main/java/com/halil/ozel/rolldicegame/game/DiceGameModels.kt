@@ -1,5 +1,8 @@
 package com.halil.ozel.rolldicegame.game
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class DiceRoll(
     val first: Int,
     val second: Int,
@@ -9,9 +12,9 @@ data class DiceRoll(
         require(second in 1..6) { "Second dice must be between 1 and 6." }
     }
 
-    val sum: Int = first + second
-    val isDouble: Boolean = first == second
-    val isLuckySeven: Boolean = sum == 7
+    val sum: Int get() = first + second
+    val isDouble: Boolean get() = first == second
+    val isLuckySeven: Boolean get() = sum == 7
 }
 
 data class DiceStage(
@@ -56,12 +59,14 @@ data class Badge(
     val coinReward: Int,
 )
 
+@Serializable
 data class RollRecord(
     val roll: DiceRoll,
     val earnedScore: Int,
     val label: String,
 )
 
+@Serializable
 data class DiceGameState(
     val stageIndex: Int = 0,
     val roundScore: Int = 0,

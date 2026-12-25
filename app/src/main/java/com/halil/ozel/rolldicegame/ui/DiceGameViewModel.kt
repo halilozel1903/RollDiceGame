@@ -1,7 +1,13 @@
 package com.halil.ozel.rolldicegame.ui
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.halil.ozel.rolldicegame.data.GameStore
+import com.halil.ozel.rolldicegame.data.PreferencesGameStore
 import com.halil.ozel.rolldicegame.game.DiceGameMutation
 import com.halil.ozel.rolldicegame.game.DiceGameReducer
 import com.halil.ozel.rolldicegame.game.DiceGameState
@@ -13,14 +19,14 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.updateAndGet
 
 class DiceGameViewModel(
+    private val store: GameStore,
     private val reducer: DiceGameReducer = DiceGameReducer(),
     private val diceRoller: DiceRoller = RandomDiceRoller,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(reducer.initialState())
+    private val _uiState = MutableStateFlow(store.load() ?: reducer.initialState())
     val uiState: StateFlow<DiceGameState> = _uiState.asStateFlow()
 
     private val _effects = MutableSharedFlow<DiceGameEffect>(extraBufferCapacity = 1)
@@ -36,13 +42,18 @@ class DiceGameViewModel(
     }
 
     private fun dispatch(mutation: DiceGameMutation) {
-        var reducedState: DiceGameState? = null
-        _uiState.update { currentState ->
-            reducer.reduce(currentState, mutation).also { reducedState = it }
+        val state = _uiState.updateAndGet { reducer.reduce(it, mutation) }
+        store.save(state)
+        if (mutation is DiceGameMutation.UpgradeRequested) {
+            _effects.tryEmit(DiceGameEffect.Message(state.lastMessage))
         }
-        reducedState?.lastMessage?.let { message ->
-            viewModelScope.launch {
-                _effects.emit(DiceGameEffect.ToastMessage(message))
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val application = checkNotNull(this[APPLICATION_KEY])
+                DiceGameViewModel(PreferencesGameStore(application.getSharedPreferences("game", Context.MODE_PRIVATE)))
             }
         }
     }
